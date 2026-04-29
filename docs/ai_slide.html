@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 시대, 일하는 방식의 大전환 — 슬라이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#ffffff;
+    --ink:#1a1a1a;
+    --ink-2:#333a45;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --soft:#f7f9fc;
+    --brand:#0a5bd3;
+    --brand-deep:#003a8c;
+    --accent:#7e3ff2;
+    --warm:#e8590c;
+    --good:#0d9b6c;
+    --pink:#db2777;
+    --hl:#fff3a3;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{
+    width:100%;height:100%;overflow:hidden;
+    font-family:'Noto Sans KR', system-ui, sans-serif;
+    background:#eef2f7;color:var(--ink);
+    word-break:keep-all;
+  }
+  a{color:var(--brand);text-decoration:none}
+
+  /* ── 무대(stage) ── */
+  #stage{
+    position:fixed;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+  }
+  #deck{
+    position:relative;
+    width:min(96vw, calc(94vh * 16/9));
+    height:min(94vh, calc(96vw * 9/16));
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 20px 60px rgba(15,23,42,.10);
+    overflow:hidden;
+  }
+
+  /* 진행 바 */
+  #progress{
+    position:absolute;top:0;left:0;height:3px;
+    background:linear-gradient(90deg,var(--brand),var(--accent));
+    transition:width .4s ease;z-index:60;
+  }
+
+  /* ── 슬라이드 공통 ── */
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    background:#fff;
+    opacity:0;pointer-events:none;
+    transform:translateX(36px);
+    transition:opacity .45s ease, transform .45s ease;
+    overflow:hidden;
+  }
+  .slide.active{opacity:1;pointer-events:auto;transform:translateX(0)}
+  .slide.exit{opacity:0;transform:translateX(-36px)}
+
+  /* 데코레이션 SVG */
+  .deco{
+    position:absolute;right:-60px;bottom:-60px;
+    width:240px;height:240px;opacity:.06;pointer-events:none;
+    z-index:0;
+  }
+
+  /* ── 일관 헤더 ── */
+  .s-header{
+    flex:0 0 auto;
+    padding:24px 56px 14px;
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--line);
+    position:relative;z-index:2;
+  }
+  .s-header .section-label{display:flex;align-items:center;gap:10px}
+  .s-header .section-icon{
+    width:26px;height:26px;border-radius:7px;
+    background:linear-gradient(135deg,var(--brand),var(--accent));
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:900;
+    box-shadow:0 4px 10px rgba(10,91,211,.25);
+  }
+  .s-header .section{
+    font-size:13px;font-weight:800;letter-spacing:2px;
+    color:var(--brand);text-transform:uppercase;
+  }
+  .s-header .brand{
+    font-size:12px;color:var(--muted);font-weight:600;letter-spacing:1px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .s-header .brand::before{
+    content:"";display:inline-block;width:6px;height:6px;
+    background:var(--brand);border-radius:50%;
+  }
+
+  /* ── 일관 푸터 ── */
+  .s-footer{
+    flex:0 0 auto;
+    padding:12px 56px 18px;
+    display:flex;justify-content:space-between;align-items:center;
+    border-top:1px solid var(--line);
+    font-size:11px;color:var(--muted);
+    position:relative;z-index:2;
+  }
+  .s-footer .src{font-weight:500}
+  .s-footer .pg{
+    font-weight:800;color:var(--ink-2);letter-spacing:1px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .s-footer .pg .pg-bar{
+    display:inline-block;width:24px;height:3px;border-radius:2px;
+    background:linear-gradient(90deg,var(--brand),var(--accent));
+  }
+
+  /* ── 컨텐츠 영역 ── */
+  .s-body{
+    flex:1 1 auto;
+    padding:24px 56px 18px;
+    display:flex;flex-direction:column;
+    overflow:hidden;
+    min-height:0;
+    position:relative;z-index:1;
+  }
+  .s-body h2{
+    font-size:30px;font-weight:900;line-height:1.25;
+    letter-spacing:-0.02em;margin-bottom:6px;color:var(--ink);
+  }
+  .s-body h2 .hl{background:linear-gradient(transparent 60%,var(--hl) 60%);padding:0 4px}
+  .s-body .lede{
+    font-size:14.5px;color:var(--muted);line-height:1.6;
+    margin-bottom:16px;max-width:880px;
+  }
+  .s-body p{
+    font-size:14.5px;line-height:1.75;color:var(--ink-2);
+    margin-bottom:10px;
+  }
+  .s-body p strong{color:var(--ink);font-weight:700}
+  .s-body p mark{background:linear-gradient(transparent 60%,var(--hl) 60%);padding:0 2px;color:inherit}
+
+  /* 컨텐츠 컨테이너 세로 채우기 */
+  .fill{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:0}
+
+  /* ── 카드 / 통계 / 그리드 ── */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+  .card{
+    border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fff;
+    display:flex;flex-direction:column;gap:6px;
+    box-shadow:0 1px 0 rgba(15,23,42,.02);
+  }
+  .card .t{
+    font-size:15px;font-weight:800;color:var(--brand-deep);
+    margin-bottom:4px;display:flex;align-items:center;gap:10px;
+  }
+  .card .t .ic{
+    width:32px;height:32px;border-radius:9px;
+    background:rgba(10,91,211,.10);color:var(--brand);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;flex-shrink:0;
+  }
+  .card .d{font-size:13px;color:var(--ink-2);line-height:1.65}
+  .card.purple .t{color:#5b21b6} .card.purple .t .ic{background:rgba(126,63,242,.10);color:var(--accent)}
+  .card.warm .t{color:#9a3412}   .card.warm .t .ic{background:rgba(232,89,12,.10);color:var(--warm)}
+  .card.good .t{color:#065f46}   .card.good .t .ic{background:rgba(13,155,108,.10);color:var(--good)}
+  .card.pink .t{color:#9d174d}   .card.pink .t .ic{background:rgba(219,39,119,.10);color:var(--pink)}
+
+  .stat{
+    border:1px solid var(--line);border-radius:14px;padding:16px 14px;
+    text-align:center;background:#fff;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .stat::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:var(--brand);
+  }
+  .stat.alt::before{background:var(--accent)}
+  .stat.warm::before{background:var(--warm)}
+  .stat.good::before{background:var(--good)}
+  .stat .ic{font-size:18px;margin-bottom:4px;opacity:.85}
+  .stat .n{font-size:32px;font-weight:900;color:var(--brand);line-height:1}
+  .stat .n.alt{color:var(--accent)}
+  .stat .n.warm{color:var(--warm)}
+  .stat .n.good{color:var(--good)}
+  .stat .l{margin-top:6px;font-size:12px;color:var(--ink-2);line-height:1.5}
+
+  /* 강조 박스 */
+  .key{
+    border-left:4px solid var(--brand);
+    background:linear-gradient(90deg,rgba(10,91,211,.06),transparent);
+    padding:14px 18px;border-radius:0 10px 10px 0;
+    font-size:13.5px;line-height:1.7;color:var(--ink-2);
+    display:flex;align-items:flex-start;gap:12px;
+  }
+  .key .key-ic{
+    flex-shrink:0;width:28px;height:28px;border-radius:50%;
+    background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:900;
+  }
+  .key b{color:var(--brand-deep);font-weight:800}
+
+  /* ── 1. 표지 ── */
+  #s1{
+    background:
+      radial-gradient(ellipse at 0% 0%,rgba(10,91,211,.10),transparent 50%),
+      radial-gradient(ellipse at 100% 100%,rgba(126,63,242,.10),transparent 50%),
+      #fff;
+    justify-content:center;
+    padding:48px 80px;
+  }
+  #s1 .cover-svg{
+    position:absolute;right:60px;top:50%;transform:translateY(-50%);
+    width:300px;height:300px;opacity:.85;pointer-events:none;
+  }
+  #s1 .cover-content{position:relative;z-index:2;max-width:680px}
+  #s1 .eyebrow{
+    font-size:13px;letter-spacing:3px;font-weight:800;color:var(--brand);
+    text-transform:uppercase;margin-bottom:14px;
+    display:inline-flex;align-items:center;gap:10px;
+    padding:6px 14px;background:rgba(10,91,211,.08);border-radius:30px;
+  }
+  #s1 .eyebrow .dot{width:6px;height:6px;background:var(--brand);border-radius:50%}
+  #s1 h1{font-size:52px;font-weight:900;line-height:1.18;letter-spacing:-0.02em;margin-bottom:18px}
+  #s1 h1 .em{color:var(--brand)}
+  #s1 h1 .em2{color:var(--warm)}
+  #s1 .lead{font-size:17px;color:var(--ink-2);line-height:1.7;max-width:600px;margin-bottom:28px}
+  #s1 .stat-row{display:flex;gap:28px;align-items:center}
+  #s1 .stat-row .it .ic{font-size:18px;margin-bottom:2px}
+  #s1 .stat-row .it .n{font-size:30px;font-weight:900;color:var(--brand);line-height:1}
+  #s1 .stat-row .it .n.alt{color:var(--accent)}
+  #s1 .stat-row .it .n.warm{color:var(--warm)}
+  #s1 .stat-row .it .l{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+  #s1 .stat-row .div{width:1px;height:48px;background:var(--line)}
+  #s1 .src{position:absolute;bottom:24px;left:80px;font-size:11px;color:var(--muted);z-index:2}
+  #s1 .pg{position:absolute;bottom:24px;right:80px;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:1px;z-index:2}
+
+  /* ── 2. 목차 ── */
+  .toc-list{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    flex:1 1 auto;align-content:start;
+  }
+  .toc-item{
+    display:flex;gap:14px;align-items:center;
+    padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;
+    transition:.2s;
+  }
+  .toc-item:hover{border-color:var(--brand);transform:translateX(2px);box-shadow:0 4px 14px rgba(10,91,211,.08)}
+  .toc-num{
+    flex:0 0 36px;height:36px;border-radius:10px;
+    background:var(--brand);color:#fff;font-weight:900;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .toc-num.alt{background:var(--accent)}
+  .toc-num.warm{background:var(--warm)}
+  .toc-num.good{background:var(--good)}
+  .toc-num.muted{background:var(--ink-2)}
+  .toc-text{flex:1;min-width:0}
+  .toc-text .h{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:2px;display:flex;align-items:center;gap:6px}
+  .toc-text .d{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .toc-arrow{color:var(--muted);font-size:14px;flex-shrink:0}
+
+  /* ── 막대 ── */
+  .bars{display:flex;flex-direction:column;gap:14px}
+  .bar{display:flex;align-items:center;gap:14px}
+  .bar .l{flex:0 0 220px;font-size:13.5px;color:var(--ink-2);font-weight:600;display:flex;align-items:center;gap:8px}
+  .bar .l .ic{font-size:14px}
+  .bar .tk{flex:1;height:14px;background:#eef1f6;border-radius:8px;overflow:hidden;position:relative}
+  .bar .fl{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--brand),var(--accent));position:relative}
+  .bar .fl::after{
+    content:"";position:absolute;right:0;top:0;bottom:0;width:14px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.4));
+    border-radius:0 8px 8px 0;
+  }
+  .bar .p{flex:0 0 50px;text-align:right;font-weight:900;color:var(--brand);font-size:15px}
+
+  /* ── 파워유저 4단계 ── */
+  .pu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .pu .s{
+    border:1px solid var(--line);border-radius:14px;padding:16px 12px;
+    text-align:center;background:#fff;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+  }
+  .pu .s .emo{font-size:30px;line-height:1;margin-bottom:4px}
+  .pu .s .nm{font-size:13px;font-weight:800;color:var(--muted)}
+  .pu .s .v{font-size:22px;font-weight:900;color:var(--muted);line-height:1}
+  .pu .s .x{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .pu .s.b1{border-color:rgba(10,91,211,.3)}
+  .pu .s.b1 .nm,.pu .s.b1 .v{color:var(--brand)}
+  .pu .s.b2{border-color:rgba(126,63,242,.3)}
+  .pu .s.b2 .nm,.pu .s.b2 .v{color:var(--accent)}
+  .pu .s.b3{border-color:var(--good);background:linear-gradient(180deg,#f0fdf7,#fff)}
+  .pu .s.b3 .nm,.pu .s.b3 .v{color:var(--good)}
+  .pu .s.b3::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--good);
+  }
+
+  /* 파워유저 효과 */
+  .pu-effect{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  }
+  .pu-effect .ef{
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;
+    text-align:center;
+  }
+  .pu-effect .ef .emo{font-size:20px;margin-bottom:4px}
+  .pu-effect .ef .nn{font-size:24px;font-weight:900;color:var(--good);line-height:1}
+  .pu-effect .ef .lb{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+
+  /* ── 트렌드 리스트 ── */
+  .trends-col{display:flex;flex-direction:column;gap:6px;flex:1}
+  .trend{
+    display:flex;gap:10px;align-items:center;
+    padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;
+  }
+  .trend .nn{
+    font-size:13px;font-weight:900;color:#fff;width:28px;height:28px;
+    background:var(--brand);border-radius:8px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .trend .h{font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:1px}
+  .trend .b{font-size:11px;color:var(--muted);line-height:1.4}
+  .trend.purple .nn{background:var(--accent)}
+  .trend.good .nn{background:var(--good)}
+  .trend.warm .nn{background:var(--warm)}
+  .trend.pink .nn{background:var(--pink)}
+  .trend-star .nn{background:linear-gradient(135deg,var(--good),var(--brand))}
+
+  .part-label{
+    font-size:11px;font-weight:800;letter-spacing:1.5px;margin-bottom:6px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .part-label .ic{
+    width:22px;height:22px;border-radius:6px;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:11px;
+  }
+  .part-label.brand{color:var(--brand)} .part-label.brand .ic{background:var(--brand)}
+  .part-label.alt{color:var(--accent)}  .part-label.alt .ic{background:var(--accent)}
+
+  /* ── 액션 ── */
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;align-content:stretch}
+  .act{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;
+    transition:.2s;
+  }
+  .act:hover{border-color:var(--brand);box-shadow:0 4px 14px rgba(10,91,211,.06)}
+  .act .n{
+    flex:0 0 32px;height:32px;border-radius:9px;
+    background:var(--brand);color:#fff;font-size:13px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .act .h{font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:3px;line-height:1.4;display:flex;align-items:center;gap:6px}
+  .act .b{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin:0}
+
+  /* ── 마무리 슬라이드 ── */
+  #s12{
+    align-items:center;justify-content:center;text-align:center;
+    background:
+      radial-gradient(ellipse at 30% 30%,rgba(10,91,211,.08),transparent 55%),
+      radial-gradient(ellipse at 70% 70%,rgba(126,63,242,.08),transparent 55%),
+      #fff;
+    padding:60px 80px;
+  }
+  #s12 .closing-svg{
+    position:absolute;right:60px;top:60px;width:120px;height:120px;opacity:.4;
+  }
+  #s12 .closing-svg-2{
+    position:absolute;left:60px;bottom:80px;width:100px;height:100px;opacity:.3;
+  }
+  #s12 .qmark{font-size:64px;color:var(--brand);font-weight:900;line-height:0.4;margin-bottom:18px;position:relative;z-index:2}
+  #s12 h2{
+    font-size:40px;font-weight:900;line-height:1.3;letter-spacing:-0.02em;
+    max-width:920px;margin:0 auto 18px;border:none;padding:0;position:relative;z-index:2;
+  }
+  #s12 h2 .em{color:var(--brand)}
+  #s12 h2 .em2{color:var(--warm)}
+  #s12 .who{font-size:14px;color:var(--muted);font-weight:600;position:relative;z-index:2}
+  #s12 .badge{
+    margin-top:28px;padding:10px 22px;
+    background:linear-gradient(135deg,var(--brand),var(--accent));
+    color:#fff;border-radius:50px;display:inline-flex;align-items:center;gap:8px;
+    font-size:14px;font-weight:700;
+    box-shadow:0 8px 24px rgba(10,91,211,.25);position:relative;z-index:2;
+  }
+  #s12 .pg{position:absolute;bottom:24px;right:80px;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:1px;z-index:2}
+  #s12 .src{position:absolute;bottom:24px;left:80px;font-size:11px;color:var(--muted);z-index:2}
+
+  /* ── 네비게이션 ── */
+  #nav{
+    position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+    display:flex;gap:8px;align-items:center;z-index:80;
+    background:#fff;border:1px solid var(--line);border-radius:50px;
+    padding:5px 8px;box-shadow:0 6px 20px rgba(15,23,42,.08);
+  }
+  .nav-btn{
+    background:transparent;border:none;color:var(--ink);
+    border-radius:50px;padding:7px 16px;font-size:12px;cursor:pointer;
+    font-family:inherit;font-weight:700;
+  }
+  .nav-btn:hover{background:var(--soft);color:var(--brand)}
+  #counter{font-size:11px;color:var(--muted);min-width:54px;text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="deck">
+    <div id="progress"></div>
+
+
+    <!-- ════════ 1. 표지 ════════ -->
+    <section class="slide active" id="s1">
+      <svg class="cover-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0a5bd3" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#7e3ff2" stop-opacity="0.85"/>
+          </linearGradient>
+          <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e8590c" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#7e3ff2" stop-opacity="0.6"/>
+          </linearGradient>
+        </defs>
+        <circle cx="150" cy="150" r="120" fill="none" stroke="url(#g1)" stroke-width="2" stroke-dasharray="4 6" opacity="0.5"/>
+        <circle cx="150" cy="150" r="90" fill="none" stroke="url(#g2)" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="150" cy="60" r="9" fill="#0a5bd3"/>
+        <circle cx="240" cy="150" r="9" fill="#7e3ff2"/>
+        <circle cx="150" cy="240" r="9" fill="#e8590c"/>
+        <circle cx="60" cy="150" r="9" fill="#0d9b6c"/>
+        <circle cx="213" cy="87" r="5" fill="#0a5bd3" opacity="0.7"/>
+        <circle cx="213" cy="213" r="5" fill="#7e3ff2" opacity="0.7"/>
+        <circle cx="87" cy="213" r="5" fill="#e8590c" opacity="0.7"/>
+        <circle cx="87" cy="87" r="5" fill="#0d9b6c" opacity="0.7"/>
+        <line x1="150" y1="60" x2="240" y2="150" stroke="#0a5bd3" stroke-width="1" opacity="0.3"/>
+        <line x1="240" y1="150" x2="150" y2="240" stroke="#7e3ff2" stroke-width="1" opacity="0.3"/>
+        <line x1="150" y1="240" x2="60" y2="150" stroke="#e8590c" stroke-width="1" opacity="0.3"/>
+        <line x1="60" y1="150" x2="150" y2="60" stroke="#0d9b6c" stroke-width="1" opacity="0.3"/>
+        <line x1="150" y1="60" x2="150" y2="240" stroke="#0a5bd3" stroke-width="1" opacity="0.2"/>
+        <line x1="60" y1="150" x2="240" y2="150" stroke="#7e3ff2" stroke-width="1" opacity="0.2"/>
+        <circle cx="150" cy="150" r="34" fill="url(#g1)"/>
+        <text x="150" y="160" text-anchor="middle" fill="#fff" font-size="22" font-weight="900" font-family="Noto Sans KR, sans-serif">AI</text>
+      </svg>
+
+      <div class="cover-content">
+        <div class="eyebrow"><span class="dot"></span>Microsoft Work Trend Index × Deloitte AI Trend 2025</div>
+        <h1>
+          <span class="em">AI 시대</span>,<br/>
+          일하는 방식의 <span class="em2">大전환</span>
+        </h1>
+        <p class="lead">
+          글로벌 데이터로 읽는 업무 혁신의 흐름.<br/>
+          지금, 일하는 방식 그 자체가 바뀌고 있습니다.
+        </p>
+        <div class="stat-row">
+          <div class="it"><div class="ic">👥</div><div class="n">75%</div><div class="l">지식 근로자<br/>이미 AI 사용 중</div></div>
+          <div class="div"></div>
+          <div class="it"><div class="ic">📈</div><div class="n alt">2배</div><div class="l">6개월간<br/>Generative AI 사용 증가</div></div>
+          <div class="div"></div>
+          <div class="it"><div class="ic">🔄</div><div class="n warm">68%</div><div class="l">2030년까지<br/>직무 스킬 변화 전망</div></div>
+        </div>
+      </div>
+      <div class="src">출처 · Microsoft Work Trend Index 2024 · Deloitte AI Trend 2025</div>
+      <div class="pg">01 / 12</div>
+    </section>
+
+
+    <!-- ════════ 2. 목차 ════════ -->
+    <section class="slide" id="s2">
+      <svg class="deco" viewBox="0 0 240 240">
+        <circle cx="120" cy="120" r="100" fill="none" stroke="#0a5bd3" stroke-width="2"/>
+        <circle cx="120" cy="120" r="70" fill="none" stroke="#7e3ff2" stroke-width="2"/>
+        <circle cx="120" cy="120" r="40" fill="#0a5bd3"/>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">📋</div>
+          <div class="section">목차 · AGENDA</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2>오늘 함께 살펴볼 <span class="hl">아홉 가지 이야기</span></h2>
+        <p class="lede">변화의 배경부터 미래 트렌드, 그리고 우리가 지금 무엇을 해야 하는지까지 단계별로 안내합니다.</p>
+
+        <div class="toc-list">
+          <div class="toc-item"><div class="toc-num muted">00</div><div class="toc-text"><div class="h">🚀 들어가며 — 변화는 이미 시작되었다</div><div class="d">AI 도입 현황과 시장의 변곡점</div></div><div class="toc-arrow">→</div></div>
+          <div class="toc-item"><div class="toc-num">01</div><div class="toc-text"><div class="h">⚡ 변화의 배경</div><div class="d">디지털 부담의 시대, 왜 지금인가</div></div><div class="toc-arrow">→</div></div>
+          <div class="toc-item"><div class="toc-num alt">02</div><div class="toc-text"><div class="h">🤝 AI 협업 도구의 진화</div><div class="d">Copilot · Agentic · Multi-Agent · On-Device</div></div><div class="toc-arrow">→</div></div>
+          <div class="toc-item"><div class="toc-num good">03</div><div class="toc-text"><div class="h">🎯 인재 패러다임의 변화</div><div class="d">AI 역량이 경력보다 중요한 시대</div></div><div class="toc-arrow">→</div></div>
+          <div class="toc-item"><div class="toc-num warm">04</div><div class="toc-text"><div class="h">⭐ AI 파워 유저의 등장</div><div class="d">'얼마나 잘 쓰느냐'가 만든 격차</div></div><div class="toc-arrow">→</div></div>
+          <div class="toc-item"><div class="toc-num">05</div><div class="toc-text"><div class="h">📅 업무 패턴의 변화</div><div class="d">이메일 · 회의 · 문서, 하루의 재설계</div></div><div class="toc-arrow">→</div></div>
+          <div class="toc-item"><div class="toc-num alt">06</div><div class="toc-text"><div class="h">🔮 2025 미래 트렌드 10</div><div class="d">Deloitte가 꼽은 흐름</div></div><div class="toc-arrow">→</div></div>
+          <div class="toc-item"><div class="toc-num warm">07</div><div class="toc-text"><div class="h">✅ 6가지 실천 과제</div><div class="d">조직이 지금 시작해야 할 일</div></div><div class="toc-arrow">→</div></div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">출처 · Microsoft Work Trend Index 2024 · Deloitte AI Trend 2025</div>
+        <div class="pg"><span class="pg-bar"></span>02 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 3. 들어가며 ════════ -->
+    <section class="slide" id="s3">
+      <svg class="deco" viewBox="0 0 240 240">
+        <path d="M40,200 Q120,60 200,200" fill="none" stroke="#0a5bd3" stroke-width="3"/>
+        <circle cx="40" cy="200" r="9" fill="#0a5bd3"/>
+        <circle cx="120" cy="100" r="11" fill="#7e3ff2"/>
+        <circle cx="200" cy="200" r="9" fill="#e8590c"/>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">🚀</div>
+          <div class="section">00 · 들어가며</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2>변화는 <span class="hl">이미 시작되었다</span></h2>
+        <p class="lede">AI는 더 이상 '새로운 기술'이 아닙니다 — 이미 일터의 표준에 가깝게 자리 잡고 있습니다.</p>
+
+        <div class="fill">
+          <p>전 세계 지식 근로자의 <strong>75%가 이미 AI를 업무에 활용</strong>하고 있으며, 이 비율은 단 6개월 만에 두 배로 늘어났습니다. 직원들은 회사가 제공하지 않는 자신의 AI 도구를 일터에 가져와 쓰는 <strong>BYOAI</strong> 현상을 만들어내고 있습니다. 변화는 이미 시작되었고, 이제 남은 질문은 <mark>'조직이 이 흐름을 어떻게 자신의 것으로 만들 것인가'</mark>입니다.</p>
+
+          <div class="grid-3">
+            <div class="stat"><div class="ic">👥</div><div class="n">75%</div><div class="l">지식 근로자<br/>AI 사용 비율</div></div>
+            <div class="stat alt"><div class="ic">📈</div><div class="n alt">2배</div><div class="l">6개월간<br/>사용량 증가</div></div>
+            <div class="stat warm"><div class="ic">📱</div><div class="n warm">78%</div><div class="l">BYOAI<br/>(개인 AI 도구 사용)</div></div>
+          </div>
+
+          <div class="key">
+            <div class="key-ic">!</div>
+            <div><b>핵심 메시지.</b> 변화는 '올 것인가 말 것인가'가 아니라, <b>'얼마나 빨리, 얼마나 의도적으로 우리 것으로 만들 것인가'</b>의 문제로 옮겨갔습니다.</div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">출처 · Microsoft Work Trend Index 2024</div>
+        <div class="pg"><span class="pg-bar"></span>03 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 4. ① 변화의 배경 ════════ -->
+    <section class="slide" id="s4">
+      <svg class="deco" viewBox="0 0 240 240">
+        <rect x="40" y="80" width="20" height="120" fill="#0a5bd3" opacity="0.6"/>
+        <rect x="80" y="120" width="20" height="80" fill="#7e3ff2" opacity="0.6"/>
+        <rect x="120" y="60" width="20" height="140" fill="#e8590c" opacity="0.6"/>
+        <rect x="160" y="100" width="20" height="100" fill="#0d9b6c" opacity="0.6"/>
+        <rect x="200" y="40" width="20" height="160" fill="#0a5bd3" opacity="0.6"/>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">⚡</div>
+          <div class="section">01 · 변화의 배경</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2>왜 지금, <span class="hl">일하는 방식이 바뀌어야 하는가</span></h2>
+        <p class="lede">디지털 도구는 늘었지만 직원의 부담은 더 커졌습니다. AI는 '선택'이 아니라 '대응'입니다.</p>
+
+        <div class="fill">
+          <p>응답자의 <strong>68%가 업무 속도에 지치고 일의 양에 압도된다</strong>고 답했고, <strong>46%는 번아웃을 경험</strong>했다고 응답했습니다. 직원들은 하루 시간의 약 <strong>60%를 이메일·채팅·회의 같은 커뮤니케이션</strong>에 쓰고, 정작 창작 활동에는 40%만 사용합니다. AI는 이 비율을 <mark>다시 '창작 중심'으로 되돌리는 가장 현실적인 수단</mark>으로 부상하고 있습니다.</p>
+
+          <div class="grid-4">
+            <div class="stat warm"><div class="ic">😩</div><div class="n warm">68%</div><div class="l">업무에 압도됨</div></div>
+            <div class="stat"><div class="ic">🔥</div><div class="n">46%</div><div class="l">번아웃 경험</div></div>
+            <div class="stat alt"><div class="ic">📲</div><div class="n alt">78%</div><div class="l">개인 AI 도구 사용</div></div>
+            <div class="stat good"><div class="ic">📧</div><div class="n good">85%</div><div class="l">이메일 15초 내 열람</div></div>
+          </div>
+
+          <div class="key">
+            <div class="key-ic">!</div>
+            <div><b>시사점.</b> 핵심은 '새로운 도구를 추가하는 것'이 아니라, <b>잠식된 시간을 다시 창작과 판단으로 되돌리는 일</b>입니다.</div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">출처 · Microsoft Work Trend Index 2024</div>
+        <div class="pg"><span class="pg-bar"></span>04 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 5. ② AI 협업 도구 ════════ -->
+    <section class="slide" id="s5">
+      <svg class="deco" viewBox="0 0 240 240">
+        <circle cx="60" cy="60" r="22" fill="#0a5bd3" opacity="0.5"/>
+        <circle cx="180" cy="60" r="22" fill="#7e3ff2" opacity="0.5"/>
+        <circle cx="60" cy="180" r="22" fill="#e8590c" opacity="0.5"/>
+        <circle cx="180" cy="180" r="22" fill="#0d9b6c" opacity="0.5"/>
+        <line x1="60" y1="60" x2="180" y2="180" stroke="#333" stroke-width="1.5" opacity="0.3"/>
+        <line x1="180" y1="60" x2="60" y2="180" stroke="#333" stroke-width="1.5" opacity="0.3"/>
+        <line x1="60" y1="60" x2="180" y2="60" stroke="#333" stroke-width="1.5" opacity="0.3"/>
+        <line x1="60" y1="180" x2="180" y2="180" stroke="#333" stroke-width="1.5" opacity="0.3"/>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">🤝</div>
+          <div class="section">02 · AI 협업 도구</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2>AI가 <span class="hl">'일의 동료'</span>가 되는 세상</h2>
+        <p class="lede">질문에 답하는 도구를 넘어, 목표를 이해하고 스스로 실행하는 단계로 진화하고 있습니다.</p>
+
+        <div class="fill">
+          <div class="grid-2" style="flex:1;">
+            <div class="card">
+              <div class="t"><span class="ic">🤖</span>Microsoft Copilot</div>
+              <div class="d">M365 앱 전반에 내장된 AI 어시스턴트. 이메일 초안, 회의 요약, 문서 생성, 데이터 분석을 익숙한 환경에서 함께 처리합니다.</div>
+            </div>
+            <div class="card purple">
+              <div class="t"><span class="ic">🧠</span>Agentic AI · 에이전틱 AI</div>
+              <div class="d">목표를 이해하고 스스로 계획·실행하는 자율 AI. 멀티스텝 업무를 끝까지 수행하며 사람의 개입을 최소화합니다.</div>
+            </div>
+            <div class="card good">
+              <div class="t"><span class="ic">🔗</span>Multi-Agent · 다중 AI</div>
+              <div class="d">영업·재무·공급망 등 영역별 전문 AI가 협력적으로 동작. 비즈니스 프로세스 자동화의 핵심 구조입니다.</div>
+            </div>
+            <div class="card warm">
+              <div class="t"><span class="ic">📱</span>On-Device AI · 온디바이스 AI</div>
+              <div class="d">PC·모바일·자동차에 직접 탑재되어 동작. 프라이버시·오프라인·저지연이 강점이며 2031년 1,181억 달러 시장 전망.</div>
+            </div>
+          </div>
+
+          <div class="key">
+            <div class="key-ic">★</div>
+            <div><b>핵심.</b> AI는 더 이상 '도구'가 아니라 <b>'동료'</b>에 가까워지고 있으며, 협업의 단위는 사람과 사람에서 <b>사람·AI·다른 AI</b>로 확장됩니다.</div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">출처 · Deloitte AI Trend 2025 · Microsoft 365 Blog</div>
+        <div class="pg"><span class="pg-bar"></span>05 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 6. ③ 인재 패러다임 ════════ -->
+    <section class="slide" id="s6">
+      <svg class="deco" viewBox="0 0 240 240">
+        <path d="M120,40 L160,120 L120,200 L80,120 Z" fill="#0a5bd3" opacity="0.5"/>
+        <circle cx="120" cy="120" r="32" fill="#fff"/>
+        <text x="120" y="132" text-anchor="middle" fill="#0a5bd3" font-size="26" font-weight="900">AI</text>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">🎯</div>
+          <div class="section">03 · 인재 패러다임</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2><span class="hl">AI 역량이 경력보다 중요한 시대</span></h2>
+        <p class="lede">'AI를 쓰는 사람'이 '쓰지 않는 사람'을 빠르게 추월하고 있습니다.</p>
+
+        <div class="fill">
+          <div class="bars">
+            <div class="bar">
+              <div class="l"><span class="ic">🚫</span>AI 스킬 없으면 채용 안 함</div>
+              <div class="tk"><div class="fl" style="width:66%"></div></div>
+              <div class="p">66%</div>
+            </div>
+            <div class="bar">
+              <div class="l"><span class="ic">⭐</span>AI 스킬 &gt; 경력 선호</div>
+              <div class="tk"><div class="fl" style="width:71%;background:linear-gradient(90deg,var(--accent),var(--brand))"></div></div>
+              <div class="p" style="color:var(--accent)">71%</div>
+            </div>
+            <div class="bar">
+              <div class="l"><span class="ic">🚀</span>AI 활용 신입에 더 큰 책임</div>
+              <div class="tk"><div class="fl" style="width:77%;background:linear-gradient(90deg,var(--warm),var(--accent))"></div></div>
+              <div class="p" style="color:var(--warm)">77%</div>
+            </div>
+            <div class="bar">
+              <div class="l"><span class="ic">📈</span>AI가 승진에 도움</div>
+              <div class="tk"><div class="fl" style="width:69%;background:linear-gradient(90deg,var(--good),var(--brand))"></div></div>
+              <div class="p" style="color:var(--good)">69%</div>
+            </div>
+          </div>
+
+          <p>새로운 직무도 빠르게 부상합니다. <strong>Head of AI</strong> 역할은 5년간 약 <strong>3배로 증가</strong>했고, LinkedIn의 AI 학습 수강은 전년 대비 <strong>160% 늘었으며</strong>, 그 증가는 비기술직에서 가장 두드러졌습니다. 동시에 <mark>협상·관계 형성·창의적 사고 등 인간 고유의 역량</mark>이 더욱 중요한 차별화 요소로 떠오르고 있습니다.</p>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">출처 · Microsoft Work Trend Index 2024 · LinkedIn Learning</div>
+        <div class="pg"><span class="pg-bar"></span>06 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 7. ④ AI 파워 유저 ════════ -->
+    <section class="slide" id="s7">
+      <svg class="deco" viewBox="0 0 240 240">
+        <polygon points="120,30 145,100 220,100 160,145 185,215 120,170 55,215 80,145 20,100 95,100" fill="#0d9b6c" opacity="0.5"/>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">⭐</div>
+          <div class="section">04 · AI 파워 유저</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2>'얼마나 잘 쓰느냐'가 <span class="hl">성과의 차이</span>를 만든다</h2>
+        <p class="lede">같은 도구를 줘도 결과는 다릅니다. 사용자는 네 가지 유형으로 나뉩니다.</p>
+
+        <div class="fill">
+          <div class="pu">
+            <div class="s">
+              <div class="emo">🐌</div>
+              <div class="nm">회의론자</div>
+              <div class="v">&lt;10분</div>
+              <div class="x">월 1~2회 사용<br/>효과 미미</div>
+            </div>
+            <div class="s b1">
+              <div class="emo">🌱</div>
+              <div class="nm">초보자</div>
+              <div class="v">~30분</div>
+              <div class="x">간헐적 사용<br/>기초 활용</div>
+            </div>
+            <div class="s b2">
+              <div class="emo">🔍</div>
+              <div class="nm">탐색자</div>
+              <div class="v">5~30분</div>
+              <div class="x">주 1~수회<br/>다양한 시도</div>
+            </div>
+            <div class="s b3">
+              <div class="emo">⚡</div>
+              <div class="nm">파워 유저</div>
+              <div class="v">30분 +</div>
+              <div class="x"><strong>매일 적극 활용<br/>업무 재설계</strong></div>
+            </div>
+          </div>
+
+          <div class="pu-effect">
+            <div class="ef"><div class="emo">📊</div><div class="nn">92%</div><div class="lb">업무량 관리 향상</div></div>
+            <div class="ef"><div class="emo">💡</div><div class="nn">92%</div><div class="lb">창의성 향상</div></div>
+            <div class="ef"><div class="emo">🎯</div><div class="nn">93%</div><div class="lb">집중력 향상</div></div>
+            <div class="ef"><div class="emo">😊</div><div class="nn">91%</div><div class="lb">동기·만족도 향상</div></div>
+          </div>
+
+          <div class="key">
+            <div class="key-ic">★</div>
+            <div><b>중요한 사실.</b> 파워 유저는 '저절로 생기는 사람'이 아니라, <b>CEO의 메시지·맞춤형 교육·실험을 권장하는 문화 속에서 '만들어지는 사람'</b>입니다.</div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">출처 · Microsoft Work Trend Index 2024 — Power User Study</div>
+        <div class="pg"><span class="pg-bar"></span>07 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 8. ⑤ 업무 패턴 변화 ════════ -->
+    <section class="slide" id="s8">
+      <svg class="deco" viewBox="0 0 240 240">
+        <rect x="40" y="40" width="60" height="40" rx="8" fill="#0a5bd3" opacity="0.5"/>
+        <rect x="120" y="40" width="80" height="40" rx="8" fill="#7e3ff2" opacity="0.5"/>
+        <rect x="40" y="100" width="100" height="40" rx="8" fill="#e8590c" opacity="0.5"/>
+        <rect x="40" y="160" width="60" height="40" rx="8" fill="#0d9b6c" opacity="0.5"/>
+        <rect x="120" y="160" width="80" height="40" rx="8" fill="#0a5bd3" opacity="0.5"/>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">📅</div>
+          <div class="section">05 · 업무 패턴의 변화</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2>이메일 · 회의 · 문서 — <span class="hl">하루가 달라진다</span></h2>
+        <p class="lede">Microsoft가 3,000명 대상 6개월간 진행한 Copilot 무작위 대조 연구의 결과입니다.</p>
+
+        <div class="fill">
+          <div class="grid-3">
+            <div class="card">
+              <div class="t"><span class="ic">📧</span>이메일</div>
+              <div class="d">개별 이메일 열람 <strong>−11%</strong>, 처리 시간 <strong>−4%</strong>. 적극 활용 그룹은 <strong>25~45%</strong>까지 절약.</div>
+            </div>
+            <div class="card good">
+              <div class="t"><span class="ic">🤝</span>회의</div>
+              <div class="d">회의가 <strong>정보 저장소·창작 도구</strong>로 진화. 브레인스토밍이 회의 종료 전 첫 초안으로 정리됩니다.</div>
+            </div>
+            <div class="card purple">
+              <div class="t"><span class="ic">📄</span>문서 창작</div>
+              <div class="d">Word/Excel/PPT 편집 <strong>+10%</strong>, 파워 유저 그룹은 <strong>+20%</strong>. 절약 시간이 창작에 재투자됩니다.</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="stat good"><div class="ic">⏱️</div><div class="n good">8시간</div><div class="l">상위 5% Teams 사용자<br/>월 회의 요약 절약</div></div>
+            <div class="stat alt"><div class="ic">🌅</div><div class="n alt">85% / 85%</div><div class="l">출근 시 / 퇴근 전<br/>AI로 시작·마무리</div></div>
+          </div>
+
+          <div class="key">
+            <div class="key-ic">!</div>
+            <div><b>핵심 메시지.</b> 하루의 '북엔드(bookend)'가 AI로 재편됩니다 — <b>출근 첫 30분과 퇴근 전 30분</b>이 가장 큰 변화를 만들어내는 시간입니다.</div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">출처 · Microsoft Copilot Study, 2024</div>
+        <div class="pg"><span class="pg-bar"></span>08 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 9. ⑥ 미래 트렌드 ════════ -->
+    <section class="slide" id="s9">
+      <svg class="deco" viewBox="0 0 240 240">
+        <circle cx="120" cy="120" r="100" fill="none" stroke="#0a5bd3" stroke-width="2" stroke-dasharray="6 4" opacity="0.6"/>
+        <circle cx="120" cy="120" r="60" fill="none" stroke="#7e3ff2" stroke-width="2" opacity="0.6"/>
+        <circle cx="120" cy="120" r="20" fill="#e8590c" opacity="0.6"/>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">🔮</div>
+          <div class="section">06 · 2025 미래 트렌드</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2>Deloitte <span class="hl">2025 AI 10대 핵심 트렌드</span></h2>
+        <p class="lede">기술의 진화와 산업 적용, 두 갈래로 정리한 핵심 흐름입니다.</p>
+
+        <div class="grid-2" style="flex:1;align-items:stretch;min-height:0;">
+          <div style="display:flex;flex-direction:column;">
+            <div class="part-label brand"><span class="ic">1</span>PART 1 · AI 기술의 진화</div>
+            <div class="trends-col">
+              <div class="trend"><div class="nn">01</div><div><div class="h">🤖 Physical AI · 로보틱스</div><div class="b">제조·물류·서비스 현장 혁신</div></div></div>
+              <div class="trend purple"><div class="nn">02</div><div><div class="h">🧠 Agentic AI</div><div class="b">자율 계획·실행하는 AI 확산</div></div></div>
+              <div class="trend good"><div class="nn">03</div><div><div class="h">🔗 Multi-Agent AI</div><div class="b">전문 AI들의 협력적 문제 해결</div></div></div>
+              <div class="trend warm"><div class="nn">04</div><div><div class="h">📱 On-Device AI</div><div class="b">2031년 1,181억 달러 시장</div></div></div>
+              <div class="trend"><div class="nn">05</div><div><div class="h">🛡️ AI Trust & Governance</div><div class="b">투명성·공정성·책임성 필수</div></div></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;">
+            <div class="part-label alt"><span class="ic">2</span>PART 2 · AI 도입과 응용</div>
+            <div class="trends-col">
+              <div class="trend pink"><div class="nn">06</div><div><div class="h">🏙️ AI City</div><div class="b">스마트 도시 인프라의 핵심</div></div></div>
+              <div class="trend"><div class="nn">07</div><div><div class="h">🔒 AI Cybersecurity</div><div class="b">진화하는 위협, 전략적 대응</div></div></div>
+              <div class="trend trend-star" style="border-color:var(--good);background:linear-gradient(90deg,#f0fdf7,#fff);"><div class="nn">⭐</div><div><div class="h">🎓 08. AI 시대 인재 개발</div><div class="b"><strong>업무·경력 우선순위 근본 재편</strong></div></div></div>
+              <div class="trend purple"><div class="nn">09</div><div><div class="h">⚙️ AI Data Center</div><div class="b">전력 수요 폭증, 인프라 혁신</div></div></div>
+              <div class="trend warm"><div class="nn">10</div><div><div class="h">🏭 AI 제조</div><div class="b">글로벌 OEM이 혁신 선도</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">출처 · Deloitte Korea — 2025 AI 10대 핵심 트렌드</div>
+        <div class="pg"><span class="pg-bar"></span>09 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 10. 6가지 실천 과제 ════════ -->
+    <section class="slide" id="s10">
+      <svg class="deco" viewBox="0 0 240 240">
+        <path d="M50,120 L100,170 L190,80" fill="none" stroke="#0d9b6c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">✅</div>
+          <div class="section">07 · 실천 과제</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2>지금 시작해야 할 <span class="hl">6가지 실천 과제</span></h2>
+        <p class="lede">AI 도입 자체는 더 이상 차별화 요소가 아닙니다. 중요한 것은 '어떻게 도입했는가'입니다.</p>
+
+        <div class="acts">
+          <div class="act"><div class="n">01</div><div><div class="h">🎯 비즈니스 문제부터 정의한다</div><p class="b">AI는 수단. 처리 시간 단축, 보고서 작성 시간 절감 등 측정 가능한 ROI 목표를 먼저 세웁니다.</p></div></div>
+          <div class="act"><div class="n" style="background:var(--accent)">02</div><div><div class="h">🛡️ BYOAI에서 '조직 주도'로</div><p class="b">이미 78%가 개인 AI를 씁니다. 공인 도구와 정책으로 보안과 생산성을 함께 확보합니다.</p></div></div>
+          <div class="act"><div class="n" style="background:var(--good)">03</div><div><div class="h">🔄 탑다운 × 바텀업 동시 작동</div><p class="b">CEO의 일관된 메시지와 부서 챔피언·앰배서더의 사례 공유가 함께 작동해야 합니다.</p></div></div>
+          <div class="act"><div class="n" style="background:var(--warm)">04</div><div><div class="h">⚡ AI 파워 유저를 의도적으로 양성</div><p class="b">프롬프트 교육, 직무별 트레이닝, 실험을 권장하는 문화로 '만들어진 파워 유저'를 늘립니다.</p></div></div>
+          <div class="act"><div class="n" style="background:var(--pink)">05</div><div><div class="h">⚖️ AI 거버넌스·신뢰 프레임워크</div><p class="b">AI 도입의 성패는 결국 '신뢰'. 투명성·공정성·책임성 정책이 확장보다 먼저입니다.</p></div></div>
+          <div class="act"><div class="n" style="background:#b45309">06</div><div><div class="h">🤝 인간 고유 역량에 투자</div><p class="b">협상·관계·창의·비판적 사고는 AI 시대일수록 더 큰 차별화 요소가 됩니다.</p></div></div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">기준 · Microsoft Work Trend Index 2024 · Deloitte AI Trend 2025</div>
+        <div class="pg"><span class="pg-bar"></span>10 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 11. 요약 ════════ -->
+    <section class="slide" id="s11">
+      <svg class="deco" viewBox="0 0 240 240">
+        <circle cx="60" cy="120" r="40" fill="#0a5bd3" opacity="0.4"/>
+        <circle cx="120" cy="120" r="40" fill="#7e3ff2" opacity="0.4"/>
+        <circle cx="180" cy="120" r="40" fill="#e8590c" opacity="0.4"/>
+      </svg>
+      <div class="s-header">
+        <div class="section-label">
+          <div class="section-icon">📊</div>
+          <div class="section">08 · 요약</div>
+        </div>
+        <div class="brand">AI 시대, 일하는 방식의 大전환</div>
+      </div>
+      <div class="s-body">
+        <h2>한 페이지로 보는 <span class="hl">전체 그림</span></h2>
+        <p class="lede">변화의 배경 · 도구 · 사람 · 일상 · 미래 · 실행 — 여섯 가지 흐름이 동시에 진행됩니다.</p>
+
+        <div class="fill">
+          <div class="grid-3">
+            <div class="card">
+              <div class="t"><span class="ic">⚡</span>① 배경 · ② 도구</div>
+              <div class="d">디지털 부담의 시대에 AI가 '동료'로 들어옵니다. Copilot · Agentic · Multi-Agent · On-Device.</div>
+            </div>
+            <div class="card good">
+              <div class="t"><span class="ic">👥</span>③ 사람 · ④ 활용</div>
+              <div class="d">AI 역량이 새로운 채용 기준이 되고, 파워 유저가 일터의 격차를 만듭니다.</div>
+            </div>
+            <div class="card purple">
+              <div class="t"><span class="ic">🔮</span>⑤ 일상 · ⑥ 미래</div>
+              <div class="d">이메일·회의·문서가 재설계되고, 향후 5년의 기술·산업 흐름이 이미 그려져 있습니다.</div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="stat"><div class="ic">👥</div><div class="n">75%</div><div class="l">AI 사용 직원</div></div>
+            <div class="stat alt"><div class="ic">🎯</div><div class="n alt">71%</div><div class="l">AI 스킬 &gt; 경력 선호</div></div>
+            <div class="stat good"><div class="ic">⏱️</div><div class="n good">30분+</div><div class="l">파워 유저 일일 절약</div></div>
+          </div>
+
+          <div class="key">
+            <div class="key-ic">★</div>
+            <div><b>결론.</b> AI 도입의 성패는 기술이 아니라 <b>'조직과 사람의 변화 속도'</b>에 달려 있습니다. 지금이, 일하는 방식을 다시 설계할 시점입니다.</div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <div class="src">출처 · Microsoft Work Trend Index 2024 · Deloitte AI Trend 2025</div>
+        <div class="pg"><span class="pg-bar"></span>11 / 12</div>
+      </div>
+    </section>
+
+
+    <!-- ════════ 12. 마무리 ════════ -->
+    <section class="slide" id="s12">
+      <svg class="closing-svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#0a5bd3" stroke-width="2" stroke-dasharray="3 3"/>
+        <circle cx="60" cy="60" r="30" fill="#0a5bd3" opacity="0.3"/>
+        <circle cx="60" cy="60" r="12" fill="#0a5bd3"/>
+      </svg>
+      <svg class="closing-svg-2" viewBox="0 0 100 100">
+        <polygon points="50,10 60,40 90,40 65,60 75,90 50,70 25,90 35,60 10,40 40,40" fill="#7e3ff2" opacity="0.3"/>
+      </svg>
+      <div class="qmark">"</div>
+      <h2>
+        AI는 사람을 대체하지 않는다.<br/>
+        <span class="em">AI를 활용하는 사람</span>이<br/>
+        활용하지 않는 사람을 <span class="em2">대체한다.</span>
+      </h2>
+      <p class="who">— Microsoft Work Trend Index 2024</p>
+      <div class="badge">✨ 지금이, 일하는 방식을 다시 설계할 시점입니다</div>
+      <div class="src">감사합니다 · Thank You</div>
+      <div class="pg">12 / 12</div>
+    </section>
+
+
+  </div>
+</div>
+
+<!-- 네비게이션 -->
+<div id="nav">
+  <button class="nav-btn" id="prev">← 이전</button>
+  <span id="counter">1 / 12</span>
+  <button class="nav-btn" id="next">다음 →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const counter = document.getElementById('counter');
+  const bar = document.getElementById('progress');
+  let cur = 0;
+
+  function go(n){
+    if(n < 0 || n >= total) return;
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('exit');
+    const old = cur;
+    setTimeout(()=>{ slides[old].classList.remove('exit'); }, 480);
+    cur = n;
+    slides[cur].classList.add('active');
+    counter.textContent = (cur+1) + ' / ' + total;
+    bar.style.width = (((cur+1)/total)*100) + '%';
+  }
+
+  document.getElementById('prev').addEventListener('click', ()=> go(cur-1));
+  document.getElementById('next').addEventListener('click', ()=> go(cur+1));
+  document.addEventListener('keydown', e=>{
+    if(e.key==='ArrowRight' || e.key==='ArrowDown' || e.key===' ' || e.key==='PageDown') { e.preventDefault(); go(cur+1); }
+    if(e.key==='ArrowLeft'  || e.key==='ArrowUp'   || e.key==='PageUp')   { e.preventDefault(); go(cur-1); }
+    if(e.key==='Home') go(0);
+    if(e.key==='End')  go(total-1);
+  });
+
+  bar.style.width = ((1/total)*100) + '%';
+</script>
+</body>
+</html>
